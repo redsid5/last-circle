@@ -12,6 +12,9 @@ surviv.io was shut down in 2023. Before that, a lot of players had already left 
 
 ## What makes it different
 
+- **Five heroes, one ability each (F).** Scout blinks through open ground. Tank raises a front shield that eats bullets. Medic heals the squad. Builder drops a four-wall fort for free. Trickster leaves a decoy that bots chase while you vanish. Every hero also has a catch: Scout has 85 health, Tank is slower, and so on.
+- **Revenge respawn.** If the player who killed you dies within 25 seconds, you come back. Once per match. You'll find yourself spectating your killer, begging someone to take them out.
+- **A different world every match.** Meadow, Dust Bowl (twice the explosive barrels), Frostbite (frozen ponds you slide on) and Nightfall (you only see close up, and so do the bots).
 - **Chaos powers.** Giant, Tiny, Ghost, Berserk, Ricochet, Vampire and Magnet. Every power helps you and hurts you at the same time. Ricochet bullets bounce off walls, and they can hit you.
 - **Random events.** Meteor showers, blackouts, ice floors, weapon roulette, and a bounty on whoever has the most kills.
 - **Building.** Collect wood from trees and crates, then right click (or press C) to drop a wall.
@@ -27,6 +30,7 @@ surviv.io was shut down in 2023. Before that, a lot of players had already left 
 | WASD | Move |
 | Mouse, left click | Aim, shoot |
 | Right click or C | Build a wall (30 wood) |
+| F | Hero ability |
 | Space | Dash |
 | E | Pick up or swap a gun |
 | 1 2 3, R | Switch weapon, reload |
