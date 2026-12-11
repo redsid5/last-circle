@@ -1,0 +1,46 @@
+# Last Circle
+
+A free 2D battle royale that runs in your browser. Drop in, loot fast, and be the last one inside the circle.
+
+**Play it here: https://redsid5.github.io/last-circle/** (no download, no sign-up, works on phones)
+
+![Last Circle: meteor shower in Chaos mode](screenshot.jpg)
+
+## Why
+
+surviv.io was shut down in 2023. Before that, a lot of players had already left over ads, a paid battle pass and random headshot damage. Last Circle keeps the fast top-down battle royale and drops all of that: no ads, no pass, every skin unlocks by playing.
+
+## What makes it different
+
+- **Chaos powers.** Giant, Tiny, Ghost, Berserk, Ricochet, Vampire and Magnet. Every power helps you and hurts you at the same time. Ricochet bullets bounce off walls, and they can hit you.
+- **Random events.** Meteor showers, blackouts, ice floors, weapon roulette, and a bounty on whoever has the most kills.
+- **Building.** Collect wood from trees and crates, then right click (or press C) to drop a wall.
+- **Explosive barrels.** They chain. You can absolutely blow yourself up.
+- **Four modes.** Solo, Squads (you plus 3 bot teammates), Rush (about 3 minutes) and Chaos.
+- **Reasons to come back.** Levels, 9 unlockable skins, 3 daily missions, and challenge codes that send a friend your exact map.
+- **Fair bots.** Bot skill can adapt to your results, so matches stay close.
+
+## Controls
+
+| Keyboard and mouse | Action |
+| --- | --- |
+| WASD | Move |
+| Mouse, left click | Aim, shoot |
+| Right click or C | Build a wall (30 wood) |
+| Space | Dash |
+| E | Pick up or swap a gun |
+| 1 2 3, R | Switch weapon, reload |
+| Q (or 4 5 6) | Heal |
+| Enter | Drop in / drop again |
+
+On a phone: drag on the left half to move, drag on the right half to aim, push further to shoot.
+
+## Tech
+
+One HTML file. Plain JavaScript and canvas, no libraries, no build step. Right now you play against bots. Online multiplayer is the next thing on the list.
+
+Built by Sid with Claude.
+
+## License
+
+MIT
