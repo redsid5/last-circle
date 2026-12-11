@@ -4,6 +4,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Last Circle</title>
 <meta name="claude:search" content="Last Circle is a top-down 2D battle royale shooter played in the browser against computer-controlled bots, in Solo, Squads, Rush or Chaos mode, with five heroes (Scout, Tank, Medic, Builder, Trickster), four worlds (meadow, desert, snow, night) and a revenge respawn. Players loot guns, grab double-edged chaos powers like Giant, Ghost and Berserk, build wooden walls, blow up barrels, survive meteor showers, blackouts, ice floors and weapon roulette, and stay inside a shrinking zone. It earns XP, levels, unlockable skins, daily missions, challenge codes and a leaderboard, drawn as a bright illustrated meadow seen from above, like surviv.io with a bit of Fortnite.">
+<meta name="description" content="A free browser battle royale. Pick a hero, survive chaos events, and come back for revenge. No download.">
+<meta property="og:title" content="Last Circle: a free browser battle royale">
+<meta property="og:description" content="Pick a hero, survive meteor showers and weapon roulette, and if your killer dies within 25 seconds, you come back. Free, no download.">
+<meta property="og:image" content="https://redsid5.github.io/last-circle/og.jpg">
+<meta property="og:url" content="https://redsid5.github.io/last-circle/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://redsid5.github.io/last-circle/og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -373,7 +381,7 @@ function swap(p,i){if(i===p.cur||!p.slots[i])return;p.cur=i;p.rl=0;p.healing=nul
 function startReload(p){const w=WP[p.slots[p.cur]];if(w.melee||p.rl>0||p.mag[p.cur]>=w.mag||p.ammo[w.ammo]<=0)return;p.rl=w.rl;p.rlSlot=p.cur;p.healing=null;if(p===me)beep(220,.4,.08)}
 function finishReload(p){p.rl=0;if(p.rlSlot!==p.cur)return;const w=WP[p.slots[p.cur]];if(w.melee)return;const n=Math.min(w.mag-p.mag[p.cur],p.ammo[w.ammo]);p.mag[p.cur]+=n;p.ammo[w.ammo]-=n;if(p===me)beep(440,.4,.06)}
 const maxHp=p=>p.pow&&p.pow.k==='ghost'?50:p.hero==='scout'?85:p.hero==='trick'?90:100;
-function heroInit(p){p.hp=maxHp(p);p.abCd=4;if(p.hero==='tank')p.ar=Math.max(p.ar,1);if(p.hero==='builder')p.wood=120}
+function heroInit(p){if(!HERO[p.hero])p.hero='scout';p.hp=maxHp(p);p.abCd=4;if(p.hero==='tank')p.ar=Math.max(p.ar,1);if(p.hero==='builder')p.wood=120}
 function placeWall(x,y,hor){const w=hor?120:22,h=hor?22:120,o={k:'pwall',x:x-w/2,y:y-h/2,w,h,hp:160};if(x<20||y<20||x>MAP-20||y>MAP-20)return false;for(const q of players)if(q.alive&&q.x+q.r>o.x&&q.x-q.r<o.x+w&&q.y+q.r>o.y&&q.y-q.r<o.y+h)return false;addOb(o);burst(x,y,'#c8955a',8,150);return true}
 function mkDecoy(p){const d=Object.assign({},p,{decoy:true,bot:false,owner:p,sh:0,pow:null,healing:null,prot:0,inBush:false,dt:5,mx:Math.cos(p.ang),my:Math.sin(p.ang),slots:[...p.slots],mag:[...p.mag],dmgFrom:{},hitDirs:[],ai:{rev:null}});players.push(d);return d}
 function ability(p){if(!p.alive||p.decoy||!p.hero||p.abCd>0)return false;const H=HERO[p.hero];
@@ -653,7 +661,7 @@ $('again').addEventListener('click',()=>{$('end').classList.add('hide');start(fa
 $('tomenu').addEventListener('click',()=>{$('end').classList.add('hide');$('menu').classList.remove('hide');renderProfile();start(true)});
 $('copy').addEventListener('click',()=>{const t=`Play Last Circle with code ${$('eC').value} and beat my score.`;try{navigator.clipboard.writeText(t).then(()=>{$('copy').textContent='Copied'},()=>{$('eC').select()})}catch(e){$('eC').select()}});
 function segInit(id,key,num){for(const b of $(id).children){b.classList.toggle('on',String(settings[key])===b.dataset.v);b.addEventListener('click',()=>{for(const x of $(id).children)x.classList.toggle('on',x===b);settings[key]=num?+b.dataset.v:b.dataset.v;modeUI()})}}
-try{const s=JSON.parse(localStorage.getItem('lc-set')||'null');if(s)Object.assign(settings,s);if(settings.bots===39)settings.bots=49}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('lc-set')||'null');if(s)Object.assign(settings,s);if(settings.bots===39)settings.bots=49;if(!HERO[settings.hero])settings.hero='scout'}catch(e){}
 $('nm').value=settings.name;segInit('segB','bots',1);segInit('segD','diff');segInit('segM','mode');segInit('segH','hero');
 function modeUI(){$('modeHint').textContent=MODEH[settings.mode];{const H=HERO[settings.hero]||HERO.scout;$('heroHint').textContent=`${H.ab}: ${H.d}. Plus: ${H.perk}. Catch: ${H.down}.`}$('lobby').style.display=settings.mode==='solo'?'block':'none'}
 modeUI();
