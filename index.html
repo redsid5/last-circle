@@ -190,7 +190,7 @@ kbd{font:600 12px Rubik,sans-serif;background:rgba(255,255,255,.13);border-radiu
    <div class="seg" id="segB"><button data-v="12">12 bots</button><button data-v="24" class="on">24 bots</button><button data-v="49">49 bots</button></div></div>
    <span class="f">Bot skill</span>
    <div class="seg" id="segD"><button data-v="auto" class="on">Auto</button><button data-v="easy">Easy</button><button data-v="normal">Normal</button><button data-v="hard">Hard</button></div>
-   <p class="hint">Auto learns from your results so matches stay close.</p>
+   <p class="hint">Auto learns from your results so matches stay close.</p>    <span class="f">Auto-aim</span>    <div class="seg" id="segA"><button data-v="on" class="on">On</button><button data-v="off">Off</button></div>    <p class="hint">For beginners: locks on and fires at nearby enemies, and heals you when HP gets low.</p>
    <label class="f" for="code">Challenge code <span>(optional: play a friend's map)</span></label>
    <input id="code" maxlength="7" placeholder="e.g. S4K2PQ5" autocomplete="off">
    <button class="go h" id="play">Drop in</button>
@@ -372,7 +372,7 @@ let obs=[],grid=[],items=[],players=[],bullets=[],parts=[],nums=[],houses=[],dec
 let me=null,spec=null,cam={x:MAP/2,y:MAP/2,s:1},shake=0,T=0,attract=true,endT=0,shown=false,vigT=0,muted=false;
 const SQ=()=>MODE==='squads'||MODE==='throne',HOUSES=['Ashmere','Corvane','Redhollow','Thornwick'];
 let dragon=null,fires=[],throne=null,crownUp=false,rings=[],groundPat=null,MODE='solo',SEED=0,CH=null,teamPlace={},mxMis=0,hmT=0,hmK=0,slowT=0,winAt=0,tipShown={},ponds=[],flowers=[],meteors=[],ev=null,evT=40,bounty=null,camKick=0;
-const settings={bots:24,diff:'auto',name:'You',mode:'solo',hero:'scout'};
+const settings={bots:24,diff:'auto',name:'You',mode:'solo',hero:'scout',assist:'on'};
 
 /* ---------- profile ---------- */
 const prof={xp:0,m:0,w:0,k:0,topK:0,skin:0,skill:.3,day:'',ms:[]};
@@ -806,6 +806,11 @@ $('psnd').addEventListener('click',()=>{muted=!muted;$('psnd').textContent='Soun
 $('pbtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();setPause(true)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&me&&me.alive&&!attract&&!shown&&!vic)setPause(true)});
 const buzz=p=>{if(touchMode)try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};let hbT=0;
+function assistMe(){if(me.healing&&me.hp<35)return;const w=WP[me.slots[me.cur]],rng=Math.min(w.melee?150:(w.range||600),480);let t=null,bd=1e9;
+ for(const p of players){if(!p.alive||p.team===me.team)continue;const d=dist(me,p);if(d<bd&&d<rng&&canSee(me,p,d)&&!blocked(me.x,me.y,p.x,p.y)){bd=d;t=p}}
+ if(!t){if(me.hp<35&&!me.healing)smartHeal(me);return}
+ if(me.healing&&bd>300)return;if(me.healing)me.healing=null;
+ const lead=bd/(w.spd||1500)*250,a=Math.atan2(t.y+(t.my||0)*lead-me.y,t.x+(t.mx||0)*lead-me.x);me.ang=a;if(!w.melee&&me.mag[me.cur]===0&&me.rl<=0&&hasAmmo(me,me.cur))startReload(me);if(bd<(w.melee?72:rng))fire(me)}
 function controlMe(){let mx=0,my=0;if(K.KeyW||K.ArrowUp)my--;if(K.KeyS||K.ArrowDown)my++;if(K.KeyA||K.ArrowLeft)mx--;if(K.KeyD||K.ArrowRight)mx++;
  if(tL.on){mx=tL.dx;my=tL.dy}const l=Math.hypot(mx,my);if(l>1){mx/=l;my/=l}me.mx=mx;me.my=my;
  const aiming=tR.on&&Math.hypot(tR.dx,tR.dy)>.2;
@@ -874,7 +879,7 @@ $('tomenu').addEventListener('click',()=>{$('end').classList.add('hide');$('menu
 $('copy').addEventListener('click',()=>{const t=`Play Last Circle with code ${$('eC').value} and beat my score.`;try{navigator.clipboard.writeText(t).then(()=>{$('copy').textContent='Copied'},()=>{$('eC').select()})}catch(e){$('eC').select()}});
 function segInit(id,key,num){for(const b of $(id).children){b.classList.toggle('on',String(settings[key])===b.dataset.v);b.addEventListener('click',()=>{for(const x of $(id).children)x.classList.toggle('on',x===b);settings[key]=num?+b.dataset.v:b.dataset.v;modeUI()})}}
 try{const s=JSON.parse(localStorage.getItem('lc-set')||'null');if(s)Object.assign(settings,s);if(settings.bots===39)settings.bots=49;if(!HERO[settings.hero])settings.hero='scout'}catch(e){}
-$('nm').value=settings.name;segInit('segB','bots',1);segInit('segD','diff');segInit('segM','mode');
+$('nm').value=settings.name;segInit('segB','bots',1);segInit('segD','diff');segInit('segA','assist');segInit('segM','mode');
 {const HS={scout:[5,2,3],tank:[2,5,3],medic:[3,4,2],builder:[3,3,3],trick:[4,2,3]},HI={scout:'<path d="M27 8 15 27h8l-3 13 13-20h-8l3-12z" fill="#0b150b"/>',tank:'<path d="M24 9l12 4v9c0 8-5 13-12 16-7-3-12-8-12-16v-9z" fill="#0b150b"/>',medic:'<path d="M20 11h8v9h9v8h-9v9h-8v-9h-9v-8h9z" fill="#0b150b"/>',builder:'<path d="M10 14h13v8H10zM25 14h13v8H25zM16 25h16v8H16z" fill="#0b150b"/>',trick:'<circle cx="18" cy="24" r="5" fill="#0b150b"/><circle cx="30" cy="24" r="5" fill="#0b150b"/><path d="M9 19q15-9 30 0" stroke="#0b150b" stroke-width="3.5" fill="none"/>'};
  for(const b of $('segH').children){const k=b.dataset.v,H=HERO[k],st=HS[k];b.innerHTML=`<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="${H.c}" stroke="#0b150b" stroke-width="2"/>${HI[k]}</svg><b>${H.n}</b><small>${H.ab}</small><span class="hs">${['SPD','HP','PWR'].map((l,i)=>`<i><u>${l}</u><em style="width:${st[i]*20}%"></em></i>`).join('')}</span>`;b.setAttribute('aria-label',`${H.n}: ${H.ab}`)}}
 segInit('segH','hero');
@@ -1058,7 +1063,7 @@ function draw(dt){const f=focus();
 /* ---------- loop ---------- */
 let last=performance.now(),hudT=0,sweep=0;
 function update(dt){T+=dt;vigT-=dt;hmT-=dt;hmK-=dt;
- if(live())controlMe();
+ if(live()){controlMe();if(settings.assist!=='off')assistMe()}
  for(const p of players)if(p.alive&&p.bot)botAct(p,dt);
  for(const p of players)if(p.alive&&!p.decoy)step(p,dt);
  for(const p of players)if(p.decoy&&p.alive){p.dt-=dt;const ox=p.x,oy=p.y;p.x+=p.mx*250*dt;p.y+=p.my*250*dt;p.wp+=12*dt;collide(p);if(Math.hypot(p.x-ox,p.y-oy)<1){const a=rnd(0,TAU);p.mx=Math.cos(a);p.my=Math.sin(a)}p.ang=Math.atan2(p.my,p.mx);if(p.dt<=0)kill(p,null,'')}

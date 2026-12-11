@@ -25,6 +25,7 @@ surviv.io was shut down in 2023. Before that, a lot of players had already left 
 - **Fair bots.** Bot skill can adapt to your results, so matches stay close.
 
 - **A victory you remember.** Win and a dragon swoops in, breathes fire, forges a throne out of the flames, and you take your seat under a giant KING title.
+- **Auto-aim for beginners.** On by default (turn it off in the menu). It locks on and fires at enemies close by, and heals you when HP gets low and nobody is near.
 - **Built for PC and phones.** Pause menu (Esc or P, or the pause button), full screen, auto-pause when you switch apps, light aim assist and vibration on phones, a compact HUD for landscape phones, and automatic quality drop on slow devices.
 
 ## Controls
