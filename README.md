@@ -24,6 +24,9 @@ surviv.io was shut down in 2023. Before that, a lot of players had already left 
 - **Reasons to come back.** Levels, 9 unlockable skins, 3 daily missions, and challenge codes that send a friend your exact map.
 - **Fair bots.** Bot skill can adapt to your results, so matches stay close.
 
+- **A victory you remember.** Win and a dragon swoops in, breathes fire, forges a throne out of the flames, and you take your seat under a giant KING title.
+- **Built for PC and phones.** Pause menu (Esc or P, or the pause button), full screen, auto-pause when you switch apps, light aim assist and vibration on phones, a compact HUD for landscape phones, and automatic quality drop on slow devices.
+
 ## Controls
 
 | Keyboard and mouse | Action |
@@ -36,6 +39,7 @@ surviv.io was shut down in 2023. Before that, a lot of players had already left 
 | E | Pick up or swap a gun |
 | 1 2 3, R | Switch weapon, reload |
 | Q (or 4 5 6) | Heal |
+| Esc or P | Pause |
 | Enter | Drop in / drop again |
 
 On a phone: drag on the left half to move, drag on the right half to aim, push further to shoot.
