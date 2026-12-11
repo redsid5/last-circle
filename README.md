@@ -1,6 +1,6 @@
 # Last Circle
 
-A free 2D battle royale that runs in your browser. Drop in, loot fast, and be the last one inside the circle.
+A free pixel-art 2D battle royale that runs in your browser. Drop in, loot fast, and be the last one inside the circle.
 
 **Play it here: https://redsid5.github.io/last-circle/** (no download, no sign-up, works on phones)
 
