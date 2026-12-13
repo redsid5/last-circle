@@ -193,7 +193,7 @@ kbd{font:600 12px Rubik,sans-serif;background:rgba(255,255,255,.13);border-radiu
    <p class="hint">Auto learns from your results so matches stay close.</p>    <span class="f">Auto-aim</span>    <div class="seg" id="segA"><button data-v="on" class="on">On</button><button data-v="off">Off</button></div>    <p class="hint">For beginners: locks on and fires at nearby enemies, and heals you when HP gets low.</p>
    <label class="f" for="code">Challenge code <span>(optional: play a friend's map)</span></label>
    <input id="code" maxlength="7" placeholder="e.g. S4K2PQ5" autocomplete="off">
-   <button class="go h" id="play">Drop in</button>
+   <button class="go h" id="play">Drop in</button>    <button class="go alt" id="daily">Daily Drop <span id="dailyD"></span></button>    <p class="hint">Daily Drop: one map for everyone today. Same map, same world, new one tomorrow.</p>
    <button class="go alt" id="mfs">Full screen</button>
    <div class="keys mk">
     <kbd>WASD</kbd><span>Move · mouse to aim, click to shoot</span>
@@ -235,7 +235,7 @@ kbd{font:600 12px Rubik,sans-serif;background:rgba(255,255,255,.13);border-radiu
   <p id="eR" class="hint"></p>
   <p id="unl"></p>
   <div class="chal"><span id="chT">Challenge a friend: same map, beat your kills.</span><input id="eC" readonly><button id="copy">Copy</button></div>
-  <button class="go h" id="again">Drop again</button>
+  <button class="go alt" id="share">Share my result</button>   <button class="go h" id="again">Drop again</button>
   <button class="go alt" id="tomenu">Menu and missions</button>
  </div>
 </div>
@@ -825,11 +825,14 @@ function controlMe(){let mx=0,my=0;if(K.KeyW||K.ArrowUp)my--;if(K.KeyS||K.ArrowD
 let bnT=0,tipT=0;
 function banner(txt,s){if(attract)return;bn.textContent=txt;bn.classList.add('on');clearTimeout(bnT);bnT=setTimeout(()=>bn.classList.remove('on'),s*1000)}
 function tip(txt,s){if(attract)return;const t=$('tip');t.textContent=txt;t.style.display='block';clearTimeout(tipT);tipT=setTimeout(()=>{t.style.display='none'},s*1000)}
+const GAME_URL='https://redsid5.github.io/last-circle/';let DAILY=false,shareTxt='';
+function dayKey(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function dailyCode(){let h=2166136261;for(const ch of 'lc-daily-'+dayKey()){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return 'S'+((h>>>0)%60466176).toString(36).toUpperCase().padStart(5,'0')}
 function parseCode(s){const m=/^([SQRCT])([0-9A-Z]{5})([0-9A-Z])?$/.exec(String(s).trim().toUpperCase());if(!m)return null;return{mode:{S:'solo',Q:'squads',R:'rush',C:'chaos',T:'throne'}[m[1]],seed:parseInt(m[2],36),k:m[3]?parseInt(m[3],36):null}}
 const codeFor=k=>({solo:'S',squads:'Q',rush:'R',chaos:'C',throne:'T'}[MODE])+SEED.toString(36).toUpperCase().padStart(5,'0')+Math.min(35,k).toString(36).toUpperCase();
 function start(isAttract){attract=isAttract;CH=null;
  MODE=attract?'chaos':settings.mode;SEED=Math.random()*60466176|0;ev=null;bounty=null;meteors=[];dragon=null;vic=null;vparts=[];paused=false;$('pause').classList.add('hide');fires=[];crownUp=false;
- if(!attract){const c=parseCode($('code').value);if(c){MODE=c.mode;SEED=c.seed;CH=c}$('code').value=''}
+ DAILY=false;if(!attract){const raw=$('code').value.trim().toUpperCase();DAILY=!!raw&&raw===dailyCode();const c=parseCode(raw);if(c){MODE=c.mode;SEED=c.seed;CH=c}$('code').value=''}
  R=mulberry(SEED+1);BIO=MODE==='throne'?BIOMES.kingdom:BIOMES[pick(Object.keys(BIOMES).filter(k=>k!=='kingdom'))];gen();players=[];me=null;spec=null;shown=false;endT=0;T=0;teamPlace={};mxMis=0;winAt=0;slowT=0;hmT=hmK=0;
  feed.innerHTML='';bn.classList.remove('on');bn.style.fontFamily=MODE==='throne'?"'Cinzel',serif":'';bn.style.fontWeight=MODE==='throne'?'900':'';$('tip').style.display='none';
  const nm=[...NAMES];for(let i=nm.length-1;i>0;i--){const j=R()*(i+1)|0;[nm[i],nm[j]]=[nm[j],nm[i]]}
@@ -871,12 +874,16 @@ function showEnd(win){shown=true;
  const xl=$('xpl');xl.innerHTML='';for(const [a,b] of [...L,['Total XP',tot]]){const d=document.createElement('div'),s1=document.createElement('span'),s2=document.createElement('span');s1.textContent=a;s2.textContent='+'+b;d.append(s1,s2);xl.appendChild(d)}
  $('eL').textContent=li.l;$('eX').style.width=(li.into/li.need*100)+'%';$('eXT').textContent=`${li.into} / ${li.need} XP to level ${li.l+1}`+(li.l>before?` · Level up!`:'');
  $('unl').textContent=unl.length?`New skin unlocked: ${unl.map(s=>s.n).join(', ')}. Equip it in the menu.`:'';
- $('eC').value=codeFor(k);$('chT').textContent=`Challenge a friend: same map, beat your ${k} kills.`;$('copy').textContent='Copy';
+ $('eC').value=codeFor(k);$('chT').textContent=`Challenge a friend: same map, beat your ${k} kills.`;$('copy').textContent='Copy';{const cd=codeFor(k),res=win?'Won':'#'+place;shareTxt=(DAILY?`Last Circle Daily Drop (${dayKey()}): ${res} with ${k} kills.`:`Last Circle: ${res} with ${k} kills.`)+` Same map, beat me: ${GAME_URL}?c=${cd}`;$('share').textContent='Share my result'}
  $('end').classList.remove('hide');$('again').focus();document.body.classList.remove('playing');if(win)beep(880,.5,.4);renderProfile()}
 $('play').addEventListener('click',()=>{audioInit();settings.name=($('nm').value.trim()||'You').slice(0,14);try{localStorage.setItem('lc-set',JSON.stringify(settings))}catch(e){}$('menu').classList.add('hide');start(false)});
 $('again').addEventListener('click',()=>{$('end').classList.add('hide');start(false)});
 $('tomenu').addEventListener('click',()=>{$('end').classList.add('hide');$('menu').classList.remove('hide');renderProfile();start(true)});
-$('copy').addEventListener('click',()=>{const t=`Play Last Circle with code ${$('eC').value} and beat my score.`;try{navigator.clipboard.writeText(t).then(()=>{$('copy').textContent='Copied'},()=>{$('eC').select()})}catch(e){$('eC').select()}});
+$('daily').addEventListener('click',()=>{audioInit();settings.name=($('nm').value.trim()||'You').slice(0,14);try{localStorage.setItem('lc-set',JSON.stringify(settings))}catch(e){}$('code').value=dailyCode();$('menu').classList.add('hide');start(false)});
+$('share').addEventListener('click',()=>{const t=shareTxt;const done=()=>{$('share').textContent='Copied. Paste it anywhere'};try{if(navigator.share&&touchMode){navigator.share({text:t}).catch(()=>{})}else navigator.clipboard.writeText(t).then(done,()=>{$('eC').select()})}catch(e){try{$('eC').select()}catch(_){}}});
+try{$('dailyD').textContent='· '+new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'})}catch(e){}
+try{const q=new URLSearchParams(location.search).get('c');if(q&&parseCode(q))$('code').value=q.trim().toUpperCase()}catch(e){}
+$('copy').addEventListener('click',()=>{const t=`Beat my score in Last Circle on the same map: ${GAME_URL}?c=${$('eC').value}`;try{navigator.clipboard.writeText(t).then(()=>{$('copy').textContent='Copied'},()=>{$('eC').select()})}catch(e){$('eC').select()}});
 function segInit(id,key,num){for(const b of $(id).children){b.classList.toggle('on',String(settings[key])===b.dataset.v);b.addEventListener('click',()=>{for(const x of $(id).children)x.classList.toggle('on',x===b);settings[key]=num?+b.dataset.v:b.dataset.v;modeUI()})}}
 try{const s=JSON.parse(localStorage.getItem('lc-set')||'null');if(s)Object.assign(settings,s);if(settings.bots===39)settings.bots=49;if(!HERO[settings.hero])settings.hero='scout'}catch(e){}
 $('nm').value=settings.name;segInit('segB','bots',1);segInit('segD','diff');segInit('segA','assist');segInit('segM','mode');
