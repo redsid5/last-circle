@@ -13,7 +13,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://redsid5.github.io/last-circle/og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Oxanium:wght@500;600;700;800&family=Cinzel:wght@700;900&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Oxanium:wght@500;600;700;800&family=Cinzel:wght@700;900&family=Rubik:wght@400;500;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: arcade, confident, readable mid-fight; fair and generous to the player
    IDEA: a field kit over a live meadow; the menu is a locker of earned gear
@@ -227,6 +227,7 @@ kbd{font:600 12px Rubik,sans-serif;background:rgba(255,255,255,.13);border-radiu
 <div id="pause" class="ov hide"><div class="card"><h2 class="h">Paused</h2><p>Take a breather. The circle waits.</p><button class="go h" id="resume">Resume</button><button class="go alt" id="pfs">Full screen</button><button class="go alt" id="psnd">Sound: on</button><button class="go alt" id="pquit">Quit to menu</button></div></div>
 <div id="end" class="ov hide">
  <div class="card">
+  <div id="eBadge"></div>
   <h2 class="h" id="eT"></h2>
   <p id="eS"></p>
   <div class="stats"><div><b class="h" id="eP"></b><span>place</span></div><div><b class="h" id="eK"></b><span>kills</span></div><div><b class="h" id="eM"></b><span>survived</span></div></div>
@@ -328,6 +329,64 @@ body.loud #hb{border-color:#ff3b4e;box-shadow:0 0 18px rgba(255,59,78,.55)}body.
 body.loud #hbv{animation:hbp .7s infinite}@keyframes hbp{0%,100%{opacity:.25}30%{opacity:.85}}
 @media(max-width:600px){#hb{top:8px;font-size:13px;min-width:150px}}
 @media (max-height:500px){#hb{top:36px;font-size:12px;padding:4px 10px}}
+</style>
+<style>
+/* PLAYFUL END SCREEN */
+#end{background:radial-gradient(circle at 50% -10%,rgba(255,222,89,.6),rgba(255,110,170,.38) 45%,rgba(44,22,92,.72) 100%);--ink2:#2b1d3a}
+#end .card{position:relative;overflow:visible;clip-path:none;border-radius:30px;border:4px solid var(--ink2);color:var(--ink2);
+ background:linear-gradient(165deg,#fff8d9 0%,#ffe3ef 55%,#dcf3ff 100%);box-shadow:0 10px 0 var(--ink2),0 28px 60px rgba(0,0,0,.35);
+ font-family:'Fredoka',Rubik,system-ui,sans-serif;padding:26px clamp(18px,4vw,30px) 22px}
+#end.anim .card{animation:endPop .55s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes endPop{0%{transform:scale(.6) rotate(-4deg);opacity:0}100%{transform:none;opacity:1}}
+#end #eT{font:400 clamp(28px,7vw,38px)/1.05 'Bungee',sans-serif;margin:0 0 6px;letter-spacing:.01em;color:#ff5a36;text-shadow:3px 3px 0 var(--ink2);-webkit-text-stroke:0}
+#end.lose #eT{color:#8a5cff}
+#end.anim #eT{animation:endWig .9s .35s ease-in-out both}
+@keyframes endWig{0%{transform:scale(.8)}35%{transform:scale(1.08) rotate(-2deg)}60%{transform:rotate(2deg)}100%{transform:none}}
+#end #eS{font-size:16px;font-weight:500;opacity:.85;margin:0}
+#eBadge{position:absolute;top:-22px;right:-14px;width:78px;height:78px;border-radius:50%;display:grid;place-items:center;font:400 24px 'Bungee',sans-serif;color:var(--ink2);
+ background:#ffd23f;border:4px solid var(--ink2);box-shadow:0 5px 0 var(--ink2);transform:rotate(12deg)}
+#end.lose #eBadge{background:#c9b6ff}
+#end.anim #eBadge{animation:badge .7s .25s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes badge{0%{transform:scale(0) rotate(-90deg)}100%{transform:scale(1) rotate(12deg)}}
+#end .stats{gap:10px;margin:18px 0 10px}
+#end .stats div{clip-path:none;border-radius:18px;border:3px solid var(--ink2);box-shadow:0 4px 0 var(--ink2);padding:10px 4px 8px;background:#ffd23f}
+#end .stats div:nth-child(2){background:#ff8ab4}#end .stats div:nth-child(3){background:#7fd8ff}
+#end .stats b{font:400 30px 'Bungee',sans-serif;color:var(--ink2)}
+#end .stats span{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;opacity:.75;color:var(--ink2)}
+#end.anim .stats div{animation:tile .5s cubic-bezier(.2,1.6,.4,1) both}
+#end.anim .stats div:nth-child(1){animation-delay:.3s}#end.anim .stats div:nth-child(2){animation-delay:.4s}#end.anim .stats div:nth-child(3){animation-delay:.5s}
+@keyframes tile{0%{transform:translateY(18px) scale(.7);opacity:0}100%{transform:none;opacity:1}}
+#end #xpl{gap:4px;margin:14px 0;font-size:15px;font-weight:500}
+#end #xpl div{border-bottom:2px dotted rgba(43,29,58,.2);padding:3px 0;align-items:center}
+#end #xpl div span:last-child{background:#2ed47a;color:#fff;font-weight:700;border-radius:99px;padding:1px 10px;font-size:13px}
+#end #xpl div:last-child{border:0;color:var(--ink2);font-weight:700;font-size:17px;margin-top:2px}
+#end #xpl div:last-child span:last-child{background:#ff5a36;font-size:16px;padding:3px 14px}
+#end.anim #xpl div{animation:row .4s ease-out both;animation-delay:calc(.55s + var(--i,0)*.08s)}
+@keyframes row{0%{transform:translateX(-14px);opacity:0}100%{transform:none;opacity:1}}
+#end .prof{background:rgba(255,255,255,.6);border:3px solid var(--ink2);border-radius:18px;padding:10px 12px}
+#end .lvl{clip-path:none;border-radius:50%;background:#8a5cff;color:#fff;border:3px solid var(--ink2);box-shadow:0 3px 0 var(--ink2);font:400 22px 'Bungee',sans-serif}
+#end .prof b{font-weight:700}#end .prof small{opacity:.75}
+#end .xpbar{height:14px;border-radius:99px;background:rgba(43,29,58,.12);border:2px solid var(--ink2)}
+#end .xpbar i{border-radius:99px;background:repeating-linear-gradient(-45deg,#ffd23f 0 10px,#ffb321 10px 20px);background-size:28px 28px;animation:stripes 1s linear infinite}
+@keyframes stripes{to{background-position:28px 0}}
+#end #eR{color:var(--ink2);opacity:.65;font-size:13px;margin:8px 0 0}
+#end #unl:not(:empty){display:inline-block;background:#2ed47a;color:#fff;font-weight:700;border-radius:99px;padding:5px 14px;margin:8px 0 0;border:3px solid var(--ink2)}
+#end .chal{clip-path:none;border-radius:18px;background:#fff;border:3px dashed var(--ink2);color:var(--ink2)}
+#end .chal input{background:#fff3c4;color:var(--ink2);border:2px solid var(--ink2);border-radius:12px;font:400 20px 'Bungee',sans-serif}
+#end .chal button{border-radius:99px;background:#ff8ab4;color:var(--ink2);border:3px solid var(--ink2);font-weight:700;box-shadow:0 3px 0 var(--ink2)}
+#end .go{clip-path:none;border-radius:99px;border:3px solid var(--ink2);text-transform:none;font-family:'Fredoka',sans-serif;font-weight:700;transition:transform .12s,box-shadow .12s}
+#end .go.h{background:linear-gradient(90deg,#ff8a1a,#ff4f8b);color:#fff;font:400 24px 'Bungee',sans-serif;box-shadow:0 6px 0 var(--ink2);text-shadow:2px 2px 0 rgba(43,29,58,.5)}
+#end .go.alt{background:#fff;color:var(--ink2);box-shadow:0 4px 0 var(--ink2);font-size:17px}
+#end #share{background:#7fd8ff}
+#end .go:hover{transform:translateY(-2px)}#end .go:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink2)}
+#end .go.h:active{box-shadow:0 2px 0 var(--ink2)}
+.cf{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;pointer-events:none;z-index:6;animation:cfFall linear forwards}
+@keyframes cfFall{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(var(--dx),110vh) rotate(var(--r))}}
+#end .card{display:flex;flex-direction:column}
+#end #eT{order:1;padding-right:64px}#end #eS{order:2}#end .stats{order:3}#end #again{order:4;margin-top:6px}#end #share{order:5}#end #xpl{order:6}#end .prof{order:7}#end #unl{order:8;align-self:flex-start}#end #eR{order:9}#end .chal{order:10}#end #tomenu{order:11}
+@media(max-width:600px){#eBadge{width:58px;height:58px;font-size:17px;top:-14px;right:-6px}#end #eT{font-size:clamp(22px,6.6vw,30px);padding-right:44px}#end .card{padding:20px 16px 16px}
+ #end .stats{margin:12px 0 6px;gap:8px}#end .stats b{font-size:22px}#end .stats div{padding:8px 2px 6px}#end #xpl{font-size:14px;margin:10px 0}#end .go.h{min-height:52px;font-size:21px}#end .go.alt{min-height:44px}}
+@media (prefers-reduced-motion:reduce){#end.anim *, .cf{animation:none!important}}
 </style>
 <script>
 {
@@ -877,6 +936,7 @@ function start(isAttract){attract=isAttract;CH=null;
  if(!attract){if(CH)banner(CH.k!=null?`Challenge: beat ${CH.k} kills on this map`:'Challenge map loaded',3);else if(MODE==='chaos')tip('Chaos mode: grab the glowing orbs for powers. Every power has a catch.',5);else if(prof.m<2)tip(MODE==='rush'?'You start with a gun. Find armor and heals fast.':'A pistol landed right next to you. Walk over it to grab it.',5)}}
 function focus(){if(me&&me.alive)return me;if(spec&&spec.alive)return spec;
  spec=(me&&players.find(p=>p.alive&&!p.decoy&&p.team===me.team))||(me&&me.killer&&me.killer.alive?me.killer:null)||players.find(p=>p.alive&&!p.decoy)||me||players[0];return spec}
+function confetti(host){try{const C=['#ff5a36','#ffd23f','#ff8ab4','#7fd8ff','#2ed47a','#8a5cff'];for(let i=0;i<90;i++){const d=document.createElement('i');d.className='cf';d.style.left=Math.random()*100+'%';d.style.background=C[i%C.length];d.style.setProperty('--dx',(Math.random()*240-120)+'px');d.style.setProperty('--r',(Math.random()*900-450)+'deg');d.style.animationDuration=(2.2+Math.random()*2)+'s';d.style.animationDelay=(Math.random()*.8)+'s';if(Math.random()<.4){d.style.width='12px';d.style.height='12px';d.style.borderRadius='50%'}host.appendChild(d);setTimeout(()=>d.remove(),5200)}}catch(e){}}
 function showEnd(win){shown=true;
  const N=SQ()?4:players.filter(p=>!p.decoy).length,place=win?1:(teamPlace[me.team]||N),k=me.kills,surv=me.alive?T:me.dieT;
  if(win)mission('win');if(MODE!=='squads'&&place<=5)mission('top5');if(SQ()&&place<=2)mission('squad');
@@ -895,11 +955,11 @@ function showEnd(win){shown=true;
  {const dr=Object.entries(me.dmgFrom).sort((a,b)=>b[1]-a[1]).slice(0,4);$('eR').textContent=dr.length?'Damage taken: '+dr.map(([n,v])=>`${n} ${Math.round(v)}`).join(' · '):''}
  if(CH&&CH.k!=null)$('eS').textContent+=beat?` You beat the challenge (${CH.k} kills).`:` The challenge was ${CH.k} kills; try the same map again.`;
  $('eP').textContent=`#${place}`;$('eK').textContent=k;$('eM').textContent=fmt(surv);
- const xl=$('xpl');xl.innerHTML='';for(const [a,b] of [...L,['Total XP',tot]]){const d=document.createElement('div'),s1=document.createElement('span'),s2=document.createElement('span');s1.textContent=a;s2.textContent='+'+b;d.append(s1,s2);xl.appendChild(d)}
+ const xl=$('xpl');xl.innerHTML='';for(const [a,b] of [...L,['Total XP',tot]]){const d=document.createElement('div'),s1=document.createElement('span'),s2=document.createElement('span');s1.textContent=a;s2.textContent='+'+b;d.append(s1,s2);d.style.setProperty('--i',xl.children.length);xl.appendChild(d)}
  $('eL').textContent=li.l;$('eX').style.width=(li.into/li.need*100)+'%';$('eXT').textContent=`${li.into} / ${li.need} XP to level ${li.l+1}`+(li.l>before?` · Level up!`:'');
  $('unl').textContent=unl.length?`New skin unlocked: ${unl.map(s=>s.n).join(', ')}. Equip it in the menu.`:'';
  $('eC').value=codeFor(k);$('chT').textContent=`Challenge a friend: same map, beat your ${k} kills.`;$('copy').textContent='Copy';{const cd=codeFor(k),res=win?'Won':'#'+place;shareTxt=(DAILY?`Last Circle Daily Drop (${dayKey()}): ${res} with ${k} kills.`:MODE==='heart'?`Last Circle Heartbeat mode: ${res} with ${k} kills.`:`Last Circle: ${res} with ${k} kills.`)+` Same map, beat me: ${GAME_URL}?c=${cd}`;$('share').textContent='Share my result'}
- $('end').classList.remove('hide');$('again').focus();document.body.classList.remove('playing');if(win)beep(880,.5,.4);renderProfile()}
+ {const E=$('end');E.classList.toggle('win',!!win);E.classList.toggle('lose',!win);$('eBadge').textContent=win?'#1':'#'+place;E.classList.remove('anim');void E.offsetWidth;E.classList.add('anim');if(win)confetti(E)}$('end').classList.remove('hide');$('again').focus();document.body.classList.remove('playing');if(win)beep(880,.5,.4);renderProfile()}
 $('play').addEventListener('click',()=>{audioInit();settings.name=($('nm').value.trim()||'You').slice(0,14);try{localStorage.setItem('lc-set',JSON.stringify(settings))}catch(e){}$('menu').classList.add('hide');start(false)});
 $('again').addEventListener('click',()=>{$('end').classList.add('hide');start(false)});
 $('tomenu').addEventListener('click',()=>{$('end').classList.add('hide');$('menu').classList.remove('hide');renderProfile();start(true)});
