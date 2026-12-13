@@ -88,7 +88,7 @@ body.touch #tb{display:flex}
   <div id="tlr"><div class="pn"><b class="h" id="alive">0</b><span id="aliveL">alive</span></div><div class="pn"><b class="h" id="kills">0</b><span>kills</span></div><div class="pn"><b class="h" id="clock">0:00</b><span>time</span></div></div>
   <div id="team" class="pn"></div>
  </div>
- <div id="zinfo" class="pn"></div>
+ <div id="zinfo" class="pn"></div>  <div id="hb" class="pn" style="display:none"><i>♥</i> <b id="hbN">60</b> BPM <span id="hbS">quiet</span><div id="hbBar"><u id="hbF"></u></div></div>  <div id="hbv"></div>
  <div id="ev" class="pn"></div>
  <div id="pw" class="pn"></div>
  <div id="tip" class="pn"></div>
@@ -179,7 +179,7 @@ kbd{font:600 12px Rubik,sans-serif;background:rgba(255,255,255,.13);border-radiu
    <h1 class="h">Last Circle</h1><span class="tag">FREE</span>
    <p>Pick a hero, drop into a new world, be the last one inside the circle. Die to someone who dies within 25 seconds, and you come back for revenge. No ads, no battle pass.</p>
    <span class="f">Mode</span>
-   <div class="seg" id="segM"><button data-v="solo" class="on">Solo</button><button data-v="squads">Squads</button><button data-v="rush">Rush</button><button data-v="chaos">Chaos</button><button data-v="throne">Throne</button></div>
+   <div class="seg" id="segM"><button data-v="solo" class="on">Solo</button><button data-v="squads">Squads</button><button data-v="rush">Rush</button><button data-v="chaos">Chaos</button><button data-v="throne">Throne</button><button data-v="heart">Heartbeat</button></div>
    <p class="hint" id="modeHint"></p>
    <span class="f">Hero <span>(ability on F)</span></span>
    <div class="seg hero" id="segH"><button data-v="scout">Scout</button><button data-v="tank">Tank</button><button data-v="medic">Medic</button><button data-v="builder">Builder</button><button data-v="trick">Trickster</button></div>
@@ -318,6 +318,17 @@ input{border-radius:0;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(
  #prompt{bottom:140px;font-size:13px}#pw{top:auto;bottom:118px;left:8px;max-width:180px;font-size:11px}#act{font-size:12px}#team{width:130px;font-size:11px}#abil{width:70px;height:70px;left:10px;bottom:10px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>
+#segM{flex-wrap:wrap}#segM button{flex:1 1 28%}
+#hb{position:absolute;left:50%;top:50px;transform:translateX(-50%);padding:6px 14px;font-size:14px;font-weight:700;white-space:nowrap;text-align:center;min-width:170px;z-index:3}
+#hb i{font-style:normal;color:#ff4d5e;display:inline-block}#hb #hbS{font-weight:600;font-size:12px;opacity:.85;margin-left:4px;text-transform:uppercase;letter-spacing:.06em}
+#hbBar{height:6px;margin-top:5px;background:rgba(255,255,255,.12)}#hbF{display:block;height:100%;width:0;background:linear-gradient(90deg,#5fe1ff,#ffd23f 60%,#ff3b4e)}
+body.loud #hb{border-color:#ff3b4e;box-shadow:0 0 18px rgba(255,59,78,.55)}body.loud #hb #hbS{color:#ff6b78;opacity:1}
+#hbv{position:fixed;inset:0;pointer-events:none;z-index:2;opacity:0;box-shadow:inset 0 0 140px 40px rgba(255,30,50,.55);transition:opacity .4s}
+body.loud #hbv{animation:hbp .7s infinite}@keyframes hbp{0%,100%{opacity:.25}30%{opacity:.85}}
+@media(max-width:600px){#hb{top:8px;font-size:13px;min-width:150px}}
+@media (max-height:500px){#hb{top:36px;font-size:12px;padding:4px 10px}}
+</style>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -360,7 +371,7 @@ const TEAMC=['#f0c75e','#6fa8dc','#e06666','#93c47d'];
 const SK=[{n:'Sunburst',c:'#ffd23f',lv:1},{n:'Mint',c:'#7be0b0',lv:2},{n:'Coral',c:'#ff8a7a',lv:3},{n:'Sky',c:'#79c3ff',lv:5},{n:'Violet',c:'#b996ff',lv:7},{n:'Camo',c:'#8a9a55',pat:'camo',lv:9},{n:'Tiger',c:'#ff9d2e',pat:'stripe',lv:12},{n:'Midnight',c:'#3d4478',pat:'star',lv:15},{n:'Gold leaf',c:'#e8c14a',pat:'shine',lv:20}];
 const SKBG={camo:'radial-gradient(circle at 30% 35%,rgba(0,0,0,.25) 0 18%,transparent 19%),radial-gradient(circle at 68% 62%,rgba(0,0,0,.25) 0 20%,transparent 21%)',stripe:'repeating-linear-gradient(90deg,transparent 0 7px,rgba(0,0,0,.3) 7px 11px)',star:'radial-gradient(circle at 30% 30%,#fff 0 2px,transparent 3px),radial-gradient(circle at 65% 55%,#fff 0 2px,transparent 3px),radial-gradient(circle at 40% 72%,#fff 0 1.5px,transparent 2.5px)',shine:'linear-gradient(120deg,transparent 35%,rgba(255,255,255,.55) 45%,transparent 55%)'};
 const MIS={crown:{n:'Win while wearing the crown',t:1},ability:{n:'Use your hero ability 5 times',t:5},revenge:{n:'Come back with a Revenge respawn',t:1},pow:{n:'Use 3 chaos powers',t:3},barrel:{n:'Blow up 3 barrels',t:3},build:{n:'Build 10 walls',t:10},bounty:{n:'Claim a bounty',t:1},k5:{n:'Get 5 kills',t:5},win:{n:'Win a match',t:1},top5:{n:'Finish top 5 twice (Solo or Rush)',t:2},gold:{n:'Crack open a gold supply crate',t:1},shot:{n:'Get 2 shotgun kills',t:2},snipe:{n:'Land a kill from 500+ away',t:1},bush:{n:'Get a kill from inside a bush',t:1},crate:{n:'Break 10 crates',t:10},heal:{n:'Use 5 heals',t:5},dash:{n:'Dash 15 times',t:15},squad:{n:'Place top 2 in Squads',t:1}};
-const MODEH={solo:'Classic free-for-all. One life, one winner.',squads:'You plus 3 bot teammates against 3 other squads. They follow your lead.',rush:'A 3-minute sprint: everyone drops with a gun and the zone moves twice as fast.',throne:'Four noble houses, one castle, one crown. Wear it and everyone hunts you. Watch the sky for the dragon.',chaos:'Pure madness: chaos events every 25 seconds, powers everywhere, barrels on every corner.'};
+const MODEH={solo:'Classic free-for-all. One life, one winner.',squads:'You plus 3 bot teammates against 3 other squads. They follow your lead.',rush:'A 3-minute sprint: everyone drops with a gun and the zone moves twice as fast.',heart:'Super hard. Your heartbeat is noise: moving, shooting and getting hit make it climb. Past 130 BPM every bot hears you and comes hunting. Stand still to calm down, and when you are calm they can barely see you. Bots are sharper here. Patience wins.',throne:'Four noble houses, one castle, one crown. Wear it and everyone hunts you. Watch the sky for the dragon.',chaos:'Pure madness: chaos events every 25 seconds, powers everywhere, barrels on every corner.'};
 const HERO={scout:{n:'Scout',c:'#5fd0ff',ab:'Blink',d:'teleport forward through open ground',cd:7,perk:'10% faster',down:'85 max health'},tank:{n:'Tank',c:'#e0a050',ab:'Bulwark',d:'a front shield that eats bullets for 4s',cd:14,perk:'starts with armor',down:'10% slower'},medic:{n:'Medic',c:'#7dffb3',ab:'Pulse',d:'heal 35 now, plus nearby teammates',cd:16,perk:'regenerates when not hit for 5s',down:'guns do 10% less'},builder:{n:'Builder',c:'#ffd23f',ab:'Fort',d:'four walls around you, free',cd:18,perk:'120 wood, double wood',down:'dash every 5s, not 3s'},trick:{n:'Trickster',c:'#c79bff',ab:'Decoy',d:'a fake you runs off; you vanish for 1.5s',cd:12,perk:'bots fall for it',down:'90 max health'}};
 const BIOMES={meadow:{k:'meadow',n:'Meadow',g:'#6c9c3f',out:'#c9b27c',tuft:'rgba(35,75,22,.4)',tr:['#2c6326','#3c7f32','#4f9a3f'],bu:['#3a7a2b','#4c9238'],pd:['#5f8f3a','#3f93c9','#5aaee0'],fl:['#fff6d6','#ffd1e8','#ffe066','#c9b8ff'],mm:'#669a3b',d:'Classic rules'},desert:{k:'desert',n:'Dust Bowl',g:'#d8b676',out:'#b08a50',tuft:'rgba(140,100,40,.35)',tr:['#6f7f35','#86983f','#a1b34d'],bu:['#9a8a3f','#b3a24c'],pd:['#c9a764','#3fa0b5','#62c1d0'],fl:['#f2e2bb','#e9a06b','#fff1c9','#d98c5f'],mm:'#c9a866',d:'Twice the barrels'},snow:{k:'snow',n:'Frostbite',g:'#e4ecf1',out:'#9fb3c2',tuft:'rgba(120,150,170,.35)',tr:['#24503f','#2f6a52','#eef5f9'],bu:['#4d7a63','#e3eef4'],pd:['#cfdbe3','#a9d8ee','#d6f0fb'],fl:['#ffffff','#d7e9f7','#ffffff','#cfe3f1'],mm:'#dfe7ec',d:'Frozen ponds: you slide on them'},kingdom:{k:'kingdom',n:'Crown of Ash',g:'#77715f',out:'#2f2c26',tuft:'rgba(45,38,25,.38)',tr:['#1f3d2c','#2a4f38','#3a6648'],bu:['#4a5a3a','#5d6e47'],pd:['#5a5c52','#2f5f73','#47809a'],fl:['#e0c27a','#b33a2a','#e0c27a','#9a9486'],mm:'#6f6a5c',d:'Claim the crown at the throne. Everyone will hunt you'},
 night:{k:'night',n:'Nightfall',g:'#274233',out:'#1b2a22',tuft:'rgba(10,25,15,.5)',tr:['#163a24','#1f4d30','#2b6340'],bu:['#1f4a2b','#2a5e38'],pd:['#203b2a','#1e4f73','#2e6b94'],fl:['#9fe8ff','#ffe066','#9fe8ff','#c9b8ff'],mm:'#2e4d3a',d:'You only see close up, and so do the bots'}};
@@ -384,7 +395,7 @@ function ensureDay(){const d=today();if(prof.day===d&&prof.ms.length===3)return;
  for(let i=ks.length-1;i>0;i--){const j=r()*(i+1)|0;[ks[i],ks[j]]=[ks[j],ks[i]]}prof.ms=ks.slice(0,3).map(id=>({id,p:0,done:false}));saveProf()}
 ensureDay();
 function mission(id,n){if(attract)return;for(const m of prof.ms)if(m.id===id&&!m.done){m.p=Math.min(MIS[id].t,m.p+(n||1));if(m.p>=MIS[id].t){m.done=true;mxMis+=100;tip(`Mission complete: ${MIS[id].n} (+100 XP)`,3.5);beep(990,.4,.25)}saveProf()}}
-function skillD(){const s=settings.diff==='auto'||attract?prof.skill:DIFF[settings.diff];return{err:.32-.26*s,react:.65-.48*s,acc:.45+.55*s}}
+function skillD(){let s=settings.diff==='auto'||attract?prof.skill:DIFF[settings.diff];if(MODE==='heart'&&!attract)s=Math.max(s,.85);return{err:.32-.26*s,react:.65-.48*s,acc:.45+.55*s}}
 
 /* ---------- audio ---------- */
 let AC=null,NB=null;
@@ -523,7 +534,7 @@ function explode(x,y,src,R0,D0,wn){R0=R0||150;D0=D0||70;rings.push({x,y,r:R0*1.3
  for(const p of players){if(!p.alive)continue;const d=Math.hypot(p.x-x,p.y-y);if(d<R0+p.r){const k=1-d/(R0+p.r);hurt(p,D0*(.35+.65*k),src,wn||'a barrel',false,true)}}
  for(const o of obs){if(o.dead||o.hp===undefined)continue;const ox=o.w?o.x+o.w/2:o.x,oy=o.w?o.y+o.h/2:o.y;if(Math.hypot(ox-x,oy-y)<R0){setTimeout(()=>{if(!o.dead)hitOb(o,o.k==='barrel'?99:60,ox,oy,src)},o.k==='barrel'?120:0)}}}
 function burst(x,y,c,n,sp){for(let i=0;i<n;i++){const a=rnd(0,TAU),s=rnd(40,sp||260);parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:rnd(.25,.7),m:.7,c,r:rnd(3,7)})}}
-function fire(p){const w=WP[p.slots[p.cur]];if(p.cd>0||p.rl>0||p.dashT>0)return;
+function fire(p){const w=WP[p.slots[p.cur]];if(p.cd>0||p.rl>0||p.dashT>0)return;heartBump(p,w.melee?2.5:4.5);
  p.healing=null;p.prot=0;
  if(w.melee){p.cd=w.rate;p.punch=.14;p.ps=-p.ps;const hx=p.x+Math.cos(p.ang)*(p.r+20),hy=p.y+Math.sin(p.ang)*(p.r+20);
   for(const o of players)if(o!==p&&o.alive&&o.team!==p.team&&Math.hypot(o.x-hx,o.y-hy)<o.r+18)hurt(o,w.dmg,p,w.n);
@@ -544,7 +555,7 @@ function hitOb(o,d,x,y,src){burst(x,y,o.k==='crate'||o.k==='pwall'?'#c58a4a':o.k
   if(o.k==='barrel'){explode(cx,cy,src);if(src===me)mission('barrel');return}
   if(src&&o.k==='crate')src.wood=Math.min(300,src.wood+25*(src.hero==='builder'?2:1));
   if(o.k==='crate'){loot(cx,cy,o.gold);if(!o.gold&&R()<.5)loot(cx+rnd(-30,30),cy+rnd(-30,30));if(src===me)mission(o.gold?'gold':'crate')}sfx(250,vol({x:cx,y:cy})*.7,.3)}}
-function hurt(p,d,src,wn,isZone,blast){if(!p.alive)return;if(p.decoy){kill(p,src,wn);return}
+function hurt(p,d,src,wn,isZone,blast){if(!p.alive)return;if(!isZone)heartBump(p,12);if(p.decoy){kill(p,src,wn);return}
  if(!isZone){if(p.prot>0)return;
   if(src&&src.pow&&!blast){const k=src.pow.k;d*=k==='berserk'?1.6:k==='giant'?1.3:k==='tiny'?.6:1}
   if(p.pow){const k=p.pow.k;d*=k==='berserk'?1.4:k==='giant'?.6:1}
@@ -709,7 +720,9 @@ function botThink(b){const ai=b.ai,D=skillD();
  ai.lx=b.x;ai.ly=b.y;
  tryPickup(b);
  let tg=null,bd=760;for(const p of players){if(p.team===b.team||!p.alive)continue;const d=dist(b,p);if((d<bd||(p===bounty&&d<1100))&&canSee(b,p,d)){tg=p;bd=d;if(p===bounty)break}}
- ai.vis=!!tg;
+ if(MODE==='heart'&&me&&me.alive&&tg===me&&me.heart<20&&me.still&&bd>420){tg=null;bd=760}
+ if(MODE==='heart'&&LOUD&&me&&me.alive&&b.team!==me.team){const dm=dist(b,me);if(dm<1500&&(!tg||dm<bd+250)){tg=me;bd=dm}}
+ ai.vis=!!tg&&canSee(b,tg,bd);
  if(!tg&&ai.rev&&ai.rev.alive&&ai.rev.team!==b.team&&dist(b,ai.rev)<700){tg=ai.rev;bd=dist(b,tg)}
  const armed=hasAmmo(b,0)||hasAmmo(b,1),out=Math.hypot(b.x-zone.x,b.y-zone.y)>zone.r-30;
  const want=bestSlot(b,tg?bd:500);if(want!==b.cur&&b.rl<=0)swap(b,want);
@@ -806,6 +819,17 @@ $('psnd').addEventListener('click',()=>{muted=!muted;$('psnd').textContent='Soun
 $('pbtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();setPause(true)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&me&&me.alive&&!attract&&!shown&&!vic)setPause(true)});
 const buzz=p=>{if(touchMode)try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};let hbT=0;
+let LOUD=false,hbBeat=0;
+function heartTick(dt){const on=MODE==='heart'&&!attract&&me;const el=$('hb');
+ if(!on){if(el.style.display!=='none')el.style.display='none';if(LOUD){LOUD=false;document.body.classList.remove('loud')}return}
+ if(!me.alive){el.style.display='none';document.body.classList.remove('loud');return}
+ el.style.display='block';const mv=Math.hypot(me.mx||0,me.my||0)>.15;me.still=!mv&&me.dashT<=0;
+ let h=me.heart||0;h+=mv?12*dt:-10*dt;if(me.dashT>0)h+=45*dt;me.heart=clamp(h,0,100);
+ if(!LOUD&&me.heart>=70){LOUD=true;document.body.classList.add('loud');banner('They can hear you',1.3);buzz&&buzz([30,60,30])}
+ else if(LOUD&&me.heart<35){LOUD=false;document.body.classList.remove('loud');tip('Quiet again. They lost your trail.',2)}
+ const bpm=Math.round(60+me.heart);$('hbN').textContent=bpm;$('hbF').style.width=me.heart+'%';$('hbS').textContent=LOUD?'loud':me.heart<20&&me.still?'hidden':'quiet';
+ hbBeat-=dt;if(hbBeat<=0){hbBeat=60/bpm;if(LOUD||me.heart>45){beep(66,.55,LOUD?.16:.08);setTimeout(()=>beep(54,.45,LOUD?.13:.06),140)}}}
+function heartBump(p,v){if(MODE==='heart'&&p===me&&me)me.heart=clamp((me.heart||0)+v,0,100)}
 function assistMe(){if(me.healing&&me.hp<35)return;const w=WP[me.slots[me.cur]],rng=Math.min(w.melee?150:(w.range||600),480);let t=null,bd=1e9;
  for(const p of players){if(!p.alive||p.team===me.team)continue;const d=dist(me,p);if(d<bd&&d<rng&&canSee(me,p,d)&&!blocked(me.x,me.y,p.x,p.y)){bd=d;t=p}}
  if(!t){if(me.hp<35&&!me.healing)smartHeal(me);return}
@@ -828,8 +852,8 @@ function tip(txt,s){if(attract)return;const t=$('tip');t.textContent=txt;t.style
 const GAME_URL='https://redsid5.github.io/last-circle/';let DAILY=false,shareTxt='';
 function dayKey(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function dailyCode(){let h=2166136261;for(const ch of 'lc-daily-'+dayKey()){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return 'S'+((h>>>0)%60466176).toString(36).toUpperCase().padStart(5,'0')}
-function parseCode(s){const m=/^([SQRCT])([0-9A-Z]{5})([0-9A-Z])?$/.exec(String(s).trim().toUpperCase());if(!m)return null;return{mode:{S:'solo',Q:'squads',R:'rush',C:'chaos',T:'throne'}[m[1]],seed:parseInt(m[2],36),k:m[3]?parseInt(m[3],36):null}}
-const codeFor=k=>({solo:'S',squads:'Q',rush:'R',chaos:'C',throne:'T'}[MODE])+SEED.toString(36).toUpperCase().padStart(5,'0')+Math.min(35,k).toString(36).toUpperCase();
+function parseCode(s){const m=/^([SQRCTH])([0-9A-Z]{5})([0-9A-Z])?$/.exec(String(s).trim().toUpperCase());if(!m)return null;return{mode:{S:'solo',Q:'squads',R:'rush',C:'chaos',T:'throne',H:'heart'}[m[1]],seed:parseInt(m[2],36),k:m[3]?parseInt(m[3],36):null}}
+const codeFor=k=>({solo:'S',squads:'Q',rush:'R',chaos:'C',throne:'T',heart:'H'}[MODE])+SEED.toString(36).toUpperCase().padStart(5,'0')+Math.min(35,k).toString(36).toUpperCase();
 function start(isAttract){attract=isAttract;CH=null;
  MODE=attract?'chaos':settings.mode;SEED=Math.random()*60466176|0;ev=null;bounty=null;meteors=[];dragon=null;vic=null;vparts=[];paused=false;$('pause').classList.add('hide');fires=[];crownUp=false;
  DAILY=false;if(!attract){const raw=$('code').value.trim().toUpperCase();DAILY=!!raw&&raw===dailyCode();const c=parseCode(raw);if(c){MODE=c.mode;SEED=c.seed;CH=c}$('code').value=''}
@@ -874,7 +898,7 @@ function showEnd(win){shown=true;
  const xl=$('xpl');xl.innerHTML='';for(const [a,b] of [...L,['Total XP',tot]]){const d=document.createElement('div'),s1=document.createElement('span'),s2=document.createElement('span');s1.textContent=a;s2.textContent='+'+b;d.append(s1,s2);xl.appendChild(d)}
  $('eL').textContent=li.l;$('eX').style.width=(li.into/li.need*100)+'%';$('eXT').textContent=`${li.into} / ${li.need} XP to level ${li.l+1}`+(li.l>before?` · Level up!`:'');
  $('unl').textContent=unl.length?`New skin unlocked: ${unl.map(s=>s.n).join(', ')}. Equip it in the menu.`:'';
- $('eC').value=codeFor(k);$('chT').textContent=`Challenge a friend: same map, beat your ${k} kills.`;$('copy').textContent='Copy';{const cd=codeFor(k),res=win?'Won':'#'+place;shareTxt=(DAILY?`Last Circle Daily Drop (${dayKey()}): ${res} with ${k} kills.`:`Last Circle: ${res} with ${k} kills.`)+` Same map, beat me: ${GAME_URL}?c=${cd}`;$('share').textContent='Share my result'}
+ $('eC').value=codeFor(k);$('chT').textContent=`Challenge a friend: same map, beat your ${k} kills.`;$('copy').textContent='Copy';{const cd=codeFor(k),res=win?'Won':'#'+place;shareTxt=(DAILY?`Last Circle Daily Drop (${dayKey()}): ${res} with ${k} kills.`:MODE==='heart'?`Last Circle Heartbeat mode: ${res} with ${k} kills.`:`Last Circle: ${res} with ${k} kills.`)+` Same map, beat me: ${GAME_URL}?c=${cd}`;$('share').textContent='Share my result'}
  $('end').classList.remove('hide');$('again').focus();document.body.classList.remove('playing');if(win)beep(880,.5,.4);renderProfile()}
 $('play').addEventListener('click',()=>{audioInit();settings.name=($('nm').value.trim()||'You').slice(0,14);try{localStorage.setItem('lc-set',JSON.stringify(settings))}catch(e){}$('menu').classList.add('hide');start(false)});
 $('again').addEventListener('click',()=>{$('end').classList.add('hide');start(false)});
@@ -890,7 +914,7 @@ $('nm').value=settings.name;segInit('segB','bots',1);segInit('segD','diff');segI
 {const HS={scout:[5,2,3],tank:[2,5,3],medic:[3,4,2],builder:[3,3,3],trick:[4,2,3]},HI={scout:'<path d="M27 8 15 27h8l-3 13 13-20h-8l3-12z" fill="#0b150b"/>',tank:'<path d="M24 9l12 4v9c0 8-5 13-12 16-7-3-12-8-12-16v-9z" fill="#0b150b"/>',medic:'<path d="M20 11h8v9h9v8h-9v9h-8v-9h-9v-8h9z" fill="#0b150b"/>',builder:'<path d="M10 14h13v8H10zM25 14h13v8H25zM16 25h16v8H16z" fill="#0b150b"/>',trick:'<circle cx="18" cy="24" r="5" fill="#0b150b"/><circle cx="30" cy="24" r="5" fill="#0b150b"/><path d="M9 19q15-9 30 0" stroke="#0b150b" stroke-width="3.5" fill="none"/>'};
  for(const b of $('segH').children){const k=b.dataset.v,H=HERO[k],st=HS[k];b.innerHTML=`<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="${H.c}" stroke="#0b150b" stroke-width="2"/>${HI[k]}</svg><b>${H.n}</b><small>${H.ab}</small><span class="hs">${['SPD','HP','PWR'].map((l,i)=>`<i><u>${l}</u><em style="width:${st[i]*20}%"></em></i>`).join('')}</span>`;b.setAttribute('aria-label',`${H.n}: ${H.ab}`)}}
 segInit('segH','hero');
-function modeUI(){$('modeHint').textContent=MODEH[settings.mode];{const H=HERO[settings.hero]||HERO.scout;$('heroHint').textContent=`${H.ab}: ${H.d}. Plus: ${H.perk}. Catch: ${H.down}.`}$('lobby').style.display=settings.mode==='solo'?'block':'none'}
+function modeUI(){$('modeHint').textContent=MODEH[settings.mode];{const H=HERO[settings.hero]||HERO.scout;$('heroHint').textContent=`${H.ab}: ${H.d}. Plus: ${H.perk}. Catch: ${H.down}.`}$('lobby').style.display=(settings.mode==='solo'||settings.mode==='heart')?'block':'none'}
 modeUI();
 {const m=/^#c-([A-Za-z0-9]{6,7})$/.exec(location.hash);if(m)$('code').value=m[1].toUpperCase()}
 
@@ -1071,6 +1095,7 @@ function draw(dt){const f=focus();
 let last=performance.now(),hudT=0,sweep=0;
 function update(dt){T+=dt;vigT-=dt;hmT-=dt;hmK-=dt;
  if(live()){controlMe();if(settings.assist!=='off')assistMe()}
+ heartTick(dt);
  for(const p of players)if(p.alive&&p.bot)botAct(p,dt);
  for(const p of players)if(p.alive&&!p.decoy)step(p,dt);
  for(const p of players)if(p.decoy&&p.alive){p.dt-=dt;const ox=p.x,oy=p.y;p.x+=p.mx*250*dt;p.y+=p.my*250*dt;p.wp+=12*dt;collide(p);if(Math.hypot(p.x-ox,p.y-oy)<1){const a=rnd(0,TAU);p.mx=Math.cos(a);p.my=Math.sin(a)}p.ang=Math.atan2(p.my,p.mx);if(p.dt<=0)kill(p,null,'')}

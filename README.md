@@ -25,6 +25,7 @@ surviv.io was shut down in 2023. Before that, a lot of players had already left 
 - **Fair bots.** Bot skill can adapt to your results, so matches stay close.
 
 - **A victory you remember.** Win and a dragon swoops in, breathes fire, forges a throne out of the flames, and you take your seat under a giant KING title.
+- **Heartbeat mode (hard).** Your heartbeat is noise. Moving, shooting and getting hit push it up, and past 130 BPM every bot hears you and hunts you. Stand still to calm down. When you are calm they can barely see you.
 - **Daily Drop.** One map for everyone each day. Finish a match and hit Share my result to send a link that opens the same map (`?c=CODE`).
 - **Auto-aim for beginners.** On by default (turn it off in the menu). It locks on and fires at enemies close by, and heals you when HP gets low and nobody is near.
 - **Built for PC and phones.** Pause menu (Esc or P, or the pause button), full screen, auto-pause when you switch apps, light aim assist and vibration on phones, a compact HUD for landscape phones, and automatic quality drop on slow devices.
